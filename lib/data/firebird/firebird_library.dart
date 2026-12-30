@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:io' show Platform;
 
 import 'firebird_bindings.dart';
 
@@ -10,8 +11,12 @@ import 'firebird_bindings.dart';
 /// active dans le build Gradle (les .so sont alors extraits cote a cote dans
 /// le repertoire natif de l'application).
 abstract final class FirebirdLibrary {
-  /// Nom de la bibliotheque cliente (Linux/Android).
-  static const String libraryName = 'libfbclient.so';
+  /// Nom de la bibliotheque cliente.
+  ///
+  /// - Android / Linux : `libfbclient.so` (fourni dans `jniLibs`).
+  /// - iOS / macOS : framework `fbclient` (a integrer au projet Xcode).
+  static String get libraryName =>
+      (Platform.isIOS || Platform.isMacOS) ? 'fbclient' : 'libfbclient.so';
 
   static FirebirdBindings? _bindings;
 
@@ -27,9 +32,10 @@ abstract final class FirebirdLibrary {
       return FirebirdBindings(library);
     } on ArgumentError catch (error) {
       throw StateError(
-        'Impossible de charger $libraryName. Verifiez que libfbclient.so '
-        '(+ libSrp.so, libChaCha.so, libLegacy_Auth.so) est present dans '
-        'android/app/src/main/jniLibs/<abi>/ . Detail: $error',
+        'Impossible de charger $libraryName. Verifiez que la bibliotheque '
+        'cliente Firebird (+ libSrp, libChaCha, libLegacy_Auth) est presente '
+        'dans android/app/src/main/jniLibs/<abi>/ (Android) ou integree au '
+        'projet Xcode sous forme de framework (iOS). Detail: $error',
       );
     }
   }
