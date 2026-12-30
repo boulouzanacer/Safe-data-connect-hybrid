@@ -44,12 +44,9 @@ ORDER BY FOURNIS.FOURNIS''';
     ServerProfile profile,
     String codeFrs,
   ) {
-    return FirebirdExecutor.run(
-      profile,
-      (db) => db
-          .query('SELECT * FROM CSFOURNIS (?)', [codeFrs])
-          .map(SituationEntry.fromRow)
-          .toList(),
-    );
+    return FirebirdExecutor.run(profile, (db) async {
+      final rows = await db.query('SELECT * FROM CSFOURNIS (?)', [codeFrs]);
+      return rows.map(SituationEntry.fromRow).toList();
+    });
   }
 }

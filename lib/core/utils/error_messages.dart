@@ -1,4 +1,5 @@
-import '../../data/firebird/firebird_exception.dart';
+import 'package:firebird_dart/firebird_dart.dart';
+
 import '../../services/safe_event_resolver.dart';
 
 /// Traduit toute erreur technique en message metier clair pour l'utilisateur.
@@ -47,7 +48,7 @@ abstract final class ErrorMessages {
       }
       return _serviceUnavailable;
     }
-    if (error is FirebirdException) {
+    if (error is FbException) {
       final message = error.message.toLowerCase();
       if (message.contains('network') ||
           message.contains('unreachable') ||

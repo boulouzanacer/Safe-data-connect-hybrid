@@ -131,8 +131,8 @@ ORDER BY BC1.HEURE''';
     ServerProfile profile,
     String number,
   ) {
-    return FirebirdExecutor.run(profile, (db) {
-      final rows = db.query('''
+    return FirebirdExecutor.run(profile, (db) async {
+      final rows = await db.query('''
 SELECT BCC2.RECORDID,
        BCC2.NUM_BON,
        BCC2.CODE_BARRE,
@@ -156,8 +156,8 @@ ORDER BY BCC2.RECORDID''', [number]);
     ServerProfile profile,
     String number,
   ) {
-    return FirebirdExecutor.run(profile, (db) {
-      final rows = db.query('''
+    return FirebirdExecutor.run(profile, (db) async {
+      final rows = await db.query('''
 SELECT BC2.RECORDID,
        BC2.NUM_BON,
        BC2.CODE_BARRE,

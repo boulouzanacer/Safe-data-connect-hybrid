@@ -76,8 +76,8 @@ ORDER BY BON1.HEURE''';
 
   /// Lignes d'un bon de vente.
   Future<List<BonLine>> fetchLines(ServerProfile profile, String number) {
-    return FirebirdExecutor.run(profile, (db) {
-      final rows = db.query('''
+    return FirebirdExecutor.run(profile, (db) async {
+      final rows = await db.query('''
 SELECT BON2.RECORDID,
        BON2.NUM_BON,
        BON2.CODE_BARRE,

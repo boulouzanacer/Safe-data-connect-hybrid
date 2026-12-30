@@ -53,12 +53,9 @@ ORDER BY CLIENTS.CLIENT''';
     ServerProfile profile,
     String codeClient,
   ) {
-    return FirebirdExecutor.run(
-      profile,
-      (db) => db
-          .query('SELECT * FROM CSCLIENT (?)', [codeClient])
-          .map(SituationEntry.fromRow)
-          .toList(),
-    );
+    return FirebirdExecutor.run(profile, (db) async {
+      final rows = await db.query('SELECT * FROM CSCLIENT (?)', [codeClient]);
+      return rows.map(SituationEntry.fromRow).toList();
+    });
   }
 }

@@ -1,10 +1,8 @@
-/// Driver Firebird natif (FFI vers `libfbclient.so`).
+/// Acces Firebird via le protocole reseau (`firebird_dart`, pur Dart).
 ///
-/// Expose la connexion, les conversions de types et les erreurs Firebird.
+/// Expose la connexion et les conversions de types (aucune bibliotheque
+/// native : la couche est identique sur Android et iOS).
 library;
 
-export 'firebird_bindings.dart';
 export 'firebird_charset.dart';
 export 'firebird_connection.dart';
-export 'firebird_exception.dart';
-export 'firebird_library.dart';

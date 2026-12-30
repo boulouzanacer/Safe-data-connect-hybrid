@@ -57,10 +57,10 @@ WHERE coalesce(PRODUIT.SUP, 0) = 0''';
 
   /// Liste des familles de produits.
   Future<List<ProductFamily>> fetchFamilies(ServerProfile profile) {
-    return FirebirdExecutor.run(
-      profile,
-      (db) => db.query(familiesSql).map(ProductFamily.fromRow).toList(),
-    );
+    return FirebirdExecutor.run(profile, (db) async {
+      final rows = await db.query(familiesSql);
+      return rows.map(ProductFamily.fromRow).toList();
+    });
   }
 
   /// Nombre total de produits actifs.
@@ -83,8 +83,9 @@ WHERE coalesce(PRODUIT.SUP, 0) = 0''';
 
   /// Codes-barres secondaires (synonymes).
   Future<List<ProductBarcode>> fetchBarcodes(ServerProfile profile) {
-    return FirebirdExecutor.run(profile, (db) {
-      return db.query(barcodesSql).map((row) {
+    return FirebirdExecutor.run(profile, (db) async {
+      final rows = await db.query(barcodesSql);
+      return rows.map((row) {
         return ProductBarcode(
           barcode: (row['CODE_BARRE'] ?? '').toString().trim(),
           synonym: (row['CODE_BARRE_SYN'] ?? '').toString().trim(),
@@ -95,9 +96,9 @@ WHERE coalesce(PRODUIT.SUP, 0) = 0''';
 
   /// Parametres documents (prix actifs, titres).
   Future<DocumentParams> fetchParams(ServerProfile profile) {
-    return FirebirdExecutor.run(
-      profile,
-      (db) => DocumentParams.fromParamRows(db.query(params2Sql)),
-    );
+    return FirebirdExecutor.run(profile, (db) async {
+      final rows = await db.query(params2Sql);
+      return DocumentParams.fromParamRows(rows);
+    });
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Codec CP1256 (Windows-1256 / arabe).
 ///
 /// L'application historique se connecte en `encoding=WIN1256` : le serveur
@@ -26,11 +28,11 @@ abstract final class Win1256 {
     0x0630, 0x0631, 0x0632, 0x0633, 0x0634, 0x0635, 0x0636, 0x00D7,
     0x0637, 0x0638, 0x0639, 0x063A, 0x0640, 0x0641, 0x0642, 0x0643,
     // 0xE0
-    0x0644, 0x0645, 0x0646, 0x0647, 0x0648, 0x0649, 0x064A, 0x064B,
-    0x064C, 0x064D, 0x064E, 0x064F, 0x0650, 0x0651, 0x0652, 0x0653,
+    0x00E0, 0x0644, 0x00E2, 0x0645, 0x0646, 0x0647, 0x0648, 0x00E7,
+    0x00E8, 0x00E9, 0x00EA, 0x00EB, 0x0649, 0x064A, 0x00EE, 0x00EF,
     // 0xF0
-    0x0654, 0x0655, 0x0656, 0x0657, 0x0658, 0x200E, 0x200F, 0x06D2,
-    0x06D3, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD,
+    0x064B, 0x064C, 0x064D, 0x064E, 0x00F4, 0x064F, 0x0650, 0x00F7,
+    0x0651, 0x00F9, 0x0652, 0x00FB, 0x00FC, 0x200E, 0x200F, 0x06D2,
   ];
 
   static String decode(List<int> bytes) {
@@ -53,4 +55,36 @@ abstract final class Win1256 {
     }
     return out;
   }
+}
+
+/// Codec Dart (`Encoding`) adosse a la table CP1256 ci-dessus.
+///
+/// Utilise comme `noneEncoding` du driver `firebird_dart` : les colonnes
+/// `CHARACTER SET NONE`, dont le serveur renvoie les octets bruts (WIN1256
+/// ecrits par l'application historique), sont decodees correctement.
+class Win1256Codec extends Encoding {
+  const Win1256Codec();
+
+  @override
+  String get name => 'windows-1256';
+
+  @override
+  Converter<List<int>, String> get decoder => const _Win1256Decoder();
+
+  @override
+  Converter<String, List<int>> get encoder => const _Win1256Encoder();
+}
+
+class _Win1256Decoder extends Converter<List<int>, String> {
+  const _Win1256Decoder();
+
+  @override
+  String convert(List<int> input) => Win1256.decode(input);
+}
+
+class _Win1256Encoder extends Converter<String, List<int>> {
+  const _Win1256Encoder();
+
+  @override
+  List<int> convert(String input) => Win1256.encode(input);
 }
